@@ -1,0 +1,152 @@
+# SHACL shapes for the mini-project medicines data
+# ================================================
+#
+# A SHACL "shape" is a set of rules that RDF data must follow, a bit like a
+# schema for a database table or a checklist an inspector works through.
+#
+#   sh:NodeShape      - a group of rules for one kind of thing
+#   sh:targetClass    - "apply these rules to every instance of this class"
+#   sh:property       - one rule about one property (sh:path) of that thing
+#   sh:minCount 1     - the property must be present (at least once)
+#   sh:maxCount 1     - ...and not more than once
+#   sh:class X        - the value must be something of type X
+#   sh:datatype X     - the value must be a literal of type X (e.g. a decimal number)
+#   sh:pattern        - the text must match a regular expression
+#   sh:in ( ... )     - the value must be one of the listed values
+#   sh:message        - the text shown when the rule is broken
+#
+# Some rules mirror the IDMP ontology itself. For example IDMP-O says a
+# pharmaceutical product has "hasDoseForm exactly 1 AdministrableDoseForm".
+# OWL uses that to *infer* new facts; SHACL uses rules like it to *reject*
+# incomplete data. See docs/03-mini-project.md for the difference.
+
+@prefix sh:         <http://www.w3.org/ns/shacl#> .
+@prefix xsd:        <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs:       <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dct:        <http://purl.org/dc/terms/> .
+@prefix idmp-mprd:  <https://spec.pistoiaalliance.org/idmp/ontology/ISO/ISO11615-MedicinalProducts/> .
+@prefix idmp-sub:   <https://spec.pistoiaalliance.org/idmp/ontology/ISO/ISO11238-Substances/> .
+@prefix cmns-col:   <https://www.omg.org/spec/Commons/Collections/> .
+@prefix cmns-rlcmp: <https://www.omg.org/spec/Commons/RolesAndCompositions/> .
+@prefix demo:       <https://example.org/idmp-demo/vocab/> .
+@prefix shape:      <https://example.org/idmp-demo/shapes/> .
+
+
+# ---------------------------------------------------------------------------
+# Rule set 1: every medicinal product
+# ---------------------------------------------------------------------------
+shape:MedicinalProductShape
+    a sh:NodeShape ;
+    sh:targetClass idmp-mprd:MedicinalProduct ;
+
+    sh:property [
+        sh:path dct:identifier ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:pattern "^MP[0-9]{3}$" ;
+        sh:message "A medicinal product needs exactly one ID that looks like MP001 (MP + 3 digits)." ;
+    ] ;
+
+    sh:property [
+        sh:path rdfs:label ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:minLength 1 ;
+        sh:message "A medicinal product needs exactly one non-empty name (rdfs:label)." ;
+    ] ;
+
+    sh:property [
+        sh:path cmns-col:comprises ;
+        sh:minCount 1 ;
+        sh:class idmp-mprd:PharmaceuticalProduct ;
+        sh:message "A medicinal product must comprise at least one pharmaceutical product." ;
+    ] .
+
+
+# ---------------------------------------------------------------------------
+# Rule set 2: every pharmaceutical product
+# ---------------------------------------------------------------------------
+shape:PharmaceuticalProductShape
+    a sh:NodeShape ;
+    sh:targetClass idmp-mprd:PharmaceuticalProduct ;
+
+    # Mirrors IDMP-O: PharmaceuticalProduct  hasDoseForm exactly 1 AdministrableDoseForm
+    sh:property [
+        sh:path idmp-mprd:hasDoseForm ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class idmp-mprd:AdministrableDoseForm ;
+        sh:message "A pharmaceutical product needs exactly one administrable dose form (e.g. tablet)." ;
+    ] ;
+
+    # Mirrors IDMP-O: PharmaceuticalProduct  hasRouteOfAdministration some RouteOfAdministration
+    sh:property [
+        sh:path idmp-mprd:hasRouteOfAdministration ;
+        sh:minCount 1 ;
+        sh:class idmp-mprd:RouteOfAdministration ;
+        sh:message "A pharmaceutical product needs at least one route of administration (e.g. oral use)." ;
+    ] ;
+
+    # An *inverse* path: "is there at least one ingredient pointing at me via isManifestedIn?"
+    sh:property [
+        sh:path [ sh:inversePath cmns-rlcmp:isManifestedIn ] ;
+        sh:minCount 1 ;
+        sh:message "A pharmaceutical product needs at least one ingredient." ;
+    ] .
+
+
+# ---------------------------------------------------------------------------
+# Rule set 3: every active ingredient
+# ---------------------------------------------------------------------------
+shape:ActiveIngredientShape
+    a sh:NodeShape ;
+    sh:targetClass idmp-sub:ActiveIngredient ;
+
+    sh:property [
+        sh:path cmns-rlcmp:isPlayedBy ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class idmp-sub:Substance ;
+        sh:message "An active ingredient must be played by exactly one substance." ;
+    ] ;
+
+    sh:property [
+        sh:path cmns-rlcmp:isManifestedIn ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class idmp-mprd:PharmaceuticalProduct ;
+        sh:message "An active ingredient must belong to exactly one pharmaceutical product." ;
+    ] ;
+
+    sh:property [
+        sh:path demo:strengthValue ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minExclusive 0 ;
+        sh:message "Strength must be one positive number (xsd:decimal), e.g. 500." ;
+    ] ;
+
+    sh:property [
+        sh:path demo:strengthUnit ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:in ( "mg" "g" "microgram" "mg/mL" "IU" ) ;
+        sh:message "Strength unit must be one of: mg, g, microgram, mg/mL, IU." ;
+    ] .
+
+
+# ---------------------------------------------------------------------------
+# Rule set 4: every substance
+# ---------------------------------------------------------------------------
+shape:SubstanceShape
+    a sh:NodeShape ;
+    sh:targetClass idmp-sub:Substance ;
+
+    sh:property [
+        sh:path rdfs:label ;
+        sh:minCount 1 ;
+        sh:minLength 1 ;
+        sh:message "A substance needs a name (rdfs:label)." ;
+    ] .

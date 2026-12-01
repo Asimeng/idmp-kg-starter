@@ -1,0 +1,35 @@
+# GitHub Actions: every time you push, GitHub runs the whole pipeline on a fresh
+# machine and shows a green tick (or red cross) next to your commit.
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Step 1 - download the IDMP ontology
+        run: python scripts/download_ontology.py
+
+      - name: Step 2 - query the ontology
+        run: python scripts/query_ontology.py
+
+      - name: Step 3 - CSV to RDF, SHACL validation, SPARQL
+        run: |
+          python scripts/csv_to_rdf.py
+          python scripts/validate.py
+          python scripts/query_medicines.py
+
+      - name: Automated tests
+        run: python -m pytest -v

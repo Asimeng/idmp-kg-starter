@@ -1,0 +1,32 @@
+# MEDICINES QUERY 4 - Filter on values
+#
+# Question: "Which products taken by mouth (oral use) contain at least 500 mg of their
+#            active substance?"
+#
+# How it works:
+#   FILTER keeps only the rows where the condition is true.
+#   ?strength >= 500 works because the strength was stored as a number (xsd:decimal),
+#   not as text. That's one reason the SHACL shape insists on xsd:decimal.
+#
+# Expected: MP001 (paracetamol 500 mg) and MP004 (metformin hydrochloride 850 mg).
+
+PREFIX rdfs:       <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX dct:        <http://purl.org/dc/terms/>
+PREFIX idmp-mprd:  <https://spec.pistoiaalliance.org/idmp/ontology/ISO/ISO11615-MedicinalProducts/>
+PREFIX cmns-col:   <https://www.omg.org/spec/Commons/Collections/>
+PREFIX cmns-rlcmp: <https://www.omg.org/spec/Commons/RolesAndCompositions/>
+PREFIX demo:       <https://example.org/idmp-demo/vocab/>
+
+SELECT ?id ?name ?substance ?strength ?unit
+WHERE {
+  ?product dct:identifier ?id ;
+           rdfs:label ?name ;
+           cmns-col:comprises ?pharmProduct .
+  ?pharmProduct idmp-mprd:hasRouteOfAdministration/rdfs:label "oral use" .
+  ?ingredient cmns-rlcmp:isManifestedIn ?pharmProduct ;
+              cmns-rlcmp:isPlayedBy/rdfs:label ?substance ;
+              demo:strengthValue ?strength ;
+              demo:strengthUnit ?unit .
+  FILTER(?unit = "mg" && ?strength >= 500)
+}
+ORDER BY DESC(?strength)

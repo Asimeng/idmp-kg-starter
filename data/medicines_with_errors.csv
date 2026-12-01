@@ -1,0 +1,6 @@
+product_id,product_name,active_substance,strength_value,strength_unit,dose_form,route
+MP006,Dolxample 400 mg tablets,,400,mg,tablet,oral use
+MP007,Cetxample 10 mg tablets,cetirizine dihydrochloride,-10,mg,tablet,oral use
+MP008,Deslxample 5 mg tablets,desloratadine,five,mg,tablet,oral use
+MP009,Clopxample 75 mg tablets,clopidogrel,75,kg,tablet,oral use
+MP10,Omexample 20 mg gastro-resistant capsules,omeprazole,20,mg,,oral use

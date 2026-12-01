@@ -1,0 +1,6 @@
+product_id,product_name,active_substance,strength_value,strength_unit,dose_form,route
+MP001,Paraxample 500 mg tablets,paracetamol,500,mg,tablet,oral use
+MP002,Ibuxample 200 mg film-coated tablets,ibuprofen,200,mg,film-coated tablet,oral use
+MP003,Amoxample 250 mg/5 mL oral suspension,amoxicillin,50,mg/mL,oral suspension,oral use
+MP004,Metxample 850 mg tablets,metformin hydrochloride,850,mg,tablet,oral use
+MP005,Nasxample 1 mg/mL nasal spray,xylometazoline hydrochloride,1,mg/mL,"nasal spray, solution",nasal use

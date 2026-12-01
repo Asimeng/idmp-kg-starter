@@ -1,0 +1,35 @@
+# QUERY 3 - Follow a relationship
+#
+# Question: "What is a medicinal product connected to, and through which relationships?"
+#
+# Background: in OWL, a class says things like
+#     MedicinalProduct  SubClassOf  (hasDoseForm max 1 CombinedPharmaceuticalDoseForm)
+# Protege shows these under "SubClass Of" in the Description panel.
+# In RDF each such statement is a small anonymous node (an owl:Restriction) with:
+#     owl:onProperty   -> the relationship (property) being described
+#     owl:someValuesFrom / owl:onClass -> the class at the other end
+#
+# How it works:
+#   We start at idmp-mprd:MedicinalProduct, follow rdfs:subClassOf to each restriction,
+#   then read which property it is about and which class it points to.
+#   FILTER(isIRI(?target)) skips targets that are themselves anonymous
+#   (e.g. "ManufacturedItem or PharmaceuticalProduct" - query 4 unpacks that one).
+#
+# Try this: replace idmp-mprd:MedicinalProduct with idmp-mprd:PharmaceuticalProduct
+#           or idmp-sub:Substance.
+
+PREFIX owl:       <http://www.w3.org/2002/07/owl#>
+PREFIX rdfs:      <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX idmp-mprd: <https://spec.pistoiaalliance.org/idmp/ontology/ISO/ISO11615-MedicinalProducts/>
+PREFIX idmp-sub:  <https://spec.pistoiaalliance.org/idmp/ontology/ISO/ISO11238-Substances/>
+
+SELECT ?relationship ?target ?targetLabel
+WHERE {
+  idmp-mprd:MedicinalProduct rdfs:subClassOf ?restriction .
+  ?restriction a owl:Restriction ;
+               owl:onProperty ?relationship ;
+               owl:someValuesFrom|owl:onClass ?target .
+  FILTER(isIRI(?target))
+  OPTIONAL { ?target rdfs:label ?targetLabel FILTER(!langMatches(lang(?targetLabel), "en-GB")) }
+}
+ORDER BY ?relationship ?target

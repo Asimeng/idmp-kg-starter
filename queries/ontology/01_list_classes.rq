@@ -1,0 +1,27 @@
+# QUERY 1 - List classes
+#
+# Question: "Which classes (concepts) does the IDMP ontology define for medicinal products?"
+#
+# How it works:
+#   ?class a owl:Class        -> find every thing that is declared to be an OWL class
+#   ?class rdfs:label ?label  -> ...and get its human-readable name
+#   STRSTARTS(...)            -> keep only classes from the ISO 11615 (Medicinal Products) module
+#   langMatches(...)          -> a few classes have both a British and an American label
+#                                ("authorised" / "authorized"); we skip the British one so
+#                                each class appears once.
+#
+# Try this: change "ISO11615-MedicinalProducts" to "ISO11238-Substances",
+#           or delete the LIMIT line to see all ~190 classes.
+
+PREFIX owl:  <http://www.w3.org/2002/07/owl#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?class ?label
+WHERE {
+  ?class a owl:Class ;
+         rdfs:label ?label .
+  FILTER(STRSTARTS(STR(?class), "https://spec.pistoiaalliance.org/idmp/ontology/ISO/ISO11615-MedicinalProducts/"))
+  FILTER(!langMatches(lang(?label), "en-GB"))
+}
+ORDER BY LCASE(STR(?label))
+LIMIT 25

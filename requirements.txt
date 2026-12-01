@@ -1,0 +1,6 @@
+# Python packages used by this project.
+# Install them with:  python -m pip install -r requirements.txt
+
+rdflib>=7.0,<8      # read, write and query RDF graphs (SPARQL engine included)
+pyshacl>=0.29       # validate RDF data against SHACL shapes
+pytest>=8           # run the automated checks in tests/

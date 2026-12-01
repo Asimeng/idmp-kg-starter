@@ -1,0 +1,30 @@
+# QUERY 2 - Count products
+#
+# Question: "What kinds of product does the ontology describe, and how many actual
+#            products (instances) of each kind does the file contain?"
+#
+# How it works:
+#   ?kind rdfs:subClassOf idmp-mprd:ProductSpecification
+#        -> every class that sits directly under "product specification"
+#           (medicinal product, pharmaceutical product, substance, ...)
+#   OPTIONAL { ?product a ?kind }
+#        -> look for instances of that class, but keep the row even if there are none
+#   COUNT(DISTINCT ?product) + GROUP BY
+#        -> one row per kind, with the number of instances found
+#
+# Expected result: every count is 0. That is the key lesson of this query.
+#   An ontology is a *schema* (the "TBox"): it defines what a medicinal product IS.
+#   It does not list actual medicines (the "ABox", i.e. the data).
+#   In the mini-project we create 5 products and this kind of count becomes 5.
+
+PREFIX rdfs:      <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX idmp-mprd: <https://spec.pistoiaalliance.org/idmp/ontology/ISO/ISO11615-MedicinalProducts/>
+
+SELECT ?kind ?label (COUNT(DISTINCT ?product) AS ?numberOfProducts)
+WHERE {
+  ?kind rdfs:subClassOf idmp-mprd:ProductSpecification .
+  OPTIONAL { ?kind rdfs:label ?label }
+  OPTIONAL { ?product a ?kind }
+}
+GROUP BY ?kind ?label
+ORDER BY ?label

@@ -1,0 +1,29 @@
+# QUERY 5 (bonus) - Definitions of the four key classes
+#
+# Question: "How does IDMP-O define medicinal product, ingredient, substance and dose form?"
+#
+# How it works:
+#   VALUES lists the four classes we care about (the same ones you look at in Protege).
+#   skos:definition holds the official text definition, rdfs:subClassOf the parent class.
+#   FILTER(isIRI(?parent)) keeps named parents and skips anonymous restrictions.
+#
+# Notice: "ingredient" is a *role* (its parent is FunctionalRole), not a kind of
+# substance. A substance (e.g. paracetamol) *plays* the ingredient role in a product.
+
+PREFIX rdfs:      <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos:      <http://www.w3.org/2004/02/skos/core#>
+PREFIX idmp-mprd: <https://spec.pistoiaalliance.org/idmp/ontology/ISO/ISO11615-MedicinalProducts/>
+PREFIX idmp-sub:  <https://spec.pistoiaalliance.org/idmp/ontology/ISO/ISO11238-Substances/>
+
+SELECT ?class ?parent ?definition
+WHERE {
+  VALUES ?class {
+    idmp-mprd:MedicinalProduct
+    idmp-sub:Ingredient
+    idmp-sub:Substance
+    idmp-mprd:PharmaceuticalDoseForm
+  }
+  ?class skos:definition ?definition .
+  OPTIONAL { ?class rdfs:subClassOf ?parent FILTER(isIRI(?parent)) }
+}
+ORDER BY ?class ?parent

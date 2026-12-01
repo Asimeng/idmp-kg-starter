@@ -1,0 +1,14 @@
+# MEDICINES QUERY 1 - Count products
+#
+# Question: "How many medicinal products are in our data?"
+#
+# Compare with queries/ontology/02_count_products.rq, which found 0 products in the
+# ontology alone. Now that we've added our own data (the "ABox"), the same kind of
+# question returns 5.
+
+PREFIX idmp-mprd: <https://spec.pistoiaalliance.org/idmp/ontology/ISO/ISO11615-MedicinalProducts/>
+
+SELECT (COUNT(DISTINCT ?product) AS ?numberOfProducts)
+WHERE {
+  ?product a idmp-mprd:MedicinalProduct .
+}

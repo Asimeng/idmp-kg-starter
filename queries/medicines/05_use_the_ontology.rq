@@ -1,0 +1,28 @@
+# MEDICINES QUERY 5 - Why load the ontology next to the data?
+#
+# Question: "How many ingredients are in our data?"
+#
+# Our data never says "X is an Ingredient". It says "X is an ActiveIngredient".
+# Only the ontology knows that  ActiveIngredient  rdfs:subClassOf  Ingredient.
+#
+#   directMatches      : ?x a idmp-sub:Ingredient
+#                        -> looks for the exact class only -> finds 0
+#   viaClassHierarchy  : ?x a/rdfs:subClassOf* idmp-sub:Ingredient
+#                        -> "has a type that is Ingredient OR any subclass of it,
+#                           at any depth" -> finds all 5
+#
+# The * in rdfs:subClassOf* means "follow this link zero or more times".
+# This only works because scripts/query_medicines.py loads the IDMP ontology
+# together with our data. Try commenting that out and run again: you'll get 0 and 0.
+
+PREFIX rdfs:     <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX idmp-sub: <https://spec.pistoiaalliance.org/idmp/ontology/ISO/ISO11238-Substances/>
+
+SELECT ?directMatches ?viaClassHierarchy
+WHERE {
+  { SELECT (COUNT(DISTINCT ?x) AS ?directMatches)
+    WHERE { ?x a idmp-sub:Ingredient } }
+
+  { SELECT (COUNT(DISTINCT ?y) AS ?viaClassHierarchy)
+    WHERE { ?y a/rdfs:subClassOf* idmp-sub:Ingredient } }
+}

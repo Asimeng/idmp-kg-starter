@@ -1,0 +1,43 @@
+# QUERY 4 - Follow a chain of relationships (two hops)
+#
+# Question: "A medicinal product is made of parts. Which dose form does each part have?"
+#
+# The path we follow through the ontology:
+#
+#   MedicinalProduct --comprises--> (ManufacturedItem or PharmaceuticalProduct)
+#                                          |
+#                                     hasDoseForm
+#                                          v
+#                               the dose form class for that part
+#
+# How it works:
+#   Hop 1: MedicinalProduct has a restriction "comprises some (A or B)".
+#          "A or B" is stored as an RDF list (owl:unionOf). The property path
+#          owl:unionOf/rdf:rest*/rdf:first walks through every member of that list.
+#   Hop 2: for each member (?part) we look for its own restriction on idmp-mprd:hasDoseForm.
+#
+# Expected result: a manufactured item (e.g. the powder in the bottle) has a
+#   *manufactured* dose form, while the pharmaceutical product (e.g. the suspension
+#   you drink after adding water) has an *administrable* dose form.
+
+PREFIX owl:       <http://www.w3.org/2002/07/owl#>
+PREFIX rdf:       <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs:      <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX idmp-mprd: <https://spec.pistoiaalliance.org/idmp/ontology/ISO/ISO11615-MedicinalProducts/>
+PREFIX cmns-col:  <https://www.omg.org/spec/Commons/Collections/>
+
+SELECT ?part ?doseFormClass ?doseFormLabel
+WHERE {
+  # Hop 1: medicinal product --comprises--> part
+  idmp-mprd:MedicinalProduct rdfs:subClassOf ?r1 .
+  ?r1 owl:onProperty cmns-col:comprises ;
+      owl:someValuesFrom ?union .
+  ?union owl:unionOf/rdf:rest*/rdf:first ?part .
+
+  # Hop 2: part --hasDoseForm--> dose form
+  ?part rdfs:subClassOf ?r2 .
+  ?r2 owl:onProperty idmp-mprd:hasDoseForm ;
+      owl:onClass|owl:someValuesFrom ?doseFormClass .
+  OPTIONAL { ?doseFormClass rdfs:label ?doseFormLabel }
+}
+ORDER BY ?part
