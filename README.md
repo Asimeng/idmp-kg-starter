@@ -11,7 +11,7 @@ A beginner-friendly, hands-on introduction to **pharma knowledge graphs** using 
 | 1 | Open IDMP-O and look at the main classes: *medicinal product, ingredient, substance, dose form* | Protégé | [docs/01-explore-in-protege.md](docs/01-explore-in-protege.md) |
 | 2 | Load the ontology in Python and run SPARQL queries: list classes, count products, follow a relationship | rdflib, SPARQL | [docs/02-sparql-on-the-ontology.md](docs/02-sparql-on-the-ontology.md) |
 | 3 | Mini-project: turn a CSV of 5 made-up medicines into RDF, check it with SHACL, query it with SPARQL | rdflib, pySHACL, SPARQL | [docs/03-mini-project.md](docs/03-mini-project.md) |
-| 4 | Put the project on GitHub | Git, GitHub | [docs/04-publish-to-github.md](docs/04-publish-to-github.md) |
+
 
 New to the vocabulary (triple, IRI, class, SHACL shape...)? Keep the [glossary](docs/glossary.md) open in a second tab.
 
